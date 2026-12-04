@@ -210,6 +210,8 @@ module "s3_bucket" {
   }]
 
   #acl grant permission
+  control_object_ownership = true
+  object_ownership         = "BucketOwnerPreferred"
   grants = [
     {
       id          = null

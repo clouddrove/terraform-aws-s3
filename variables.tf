@@ -220,7 +220,7 @@ variable "grants" {
   description = "ACL Policy grant. Conflicts with `acl`; set `acl` to `null` to use this. Requires `control_object_ownership = true` and `object_ownership` set to `BucketOwnerPreferred` or `ObjectWriter`."
 
   validation {
-    condition     = var.grants == null || length(var.grants) == 0 || (var.control_object_ownership && var.object_ownership != "BucketOwnerEnforced")
+    condition     = var.grants == null ? true : (length(var.grants) == 0 || (var.control_object_ownership && var.object_ownership != "BucketOwnerEnforced"))
     error_message = "grants requires control_object_ownership = true and object_ownership set to BucketOwnerPreferred or ObjectWriter."
   }
 }
@@ -237,7 +237,7 @@ variable "acl_grants" {
   description = "A list of policy grants for the bucket. Conflicts with `acl`. Set `acl` to `null` to use this. Requires `control_object_ownership = true` and `object_ownership` set to `BucketOwnerPreferred` or `ObjectWriter`."
 
   validation {
-    condition     = var.acl_grants == null || length(var.acl_grants) == 0 || (var.control_object_ownership && var.object_ownership != "BucketOwnerEnforced")
+    condition     = var.acl_grants == null ? true : (length(var.acl_grants) == 0 || (var.control_object_ownership && var.object_ownership != "BucketOwnerEnforced"))
     error_message = "acl_grants requires control_object_ownership = true and object_ownership set to BucketOwnerPreferred or ObjectWriter."
   }
 }
