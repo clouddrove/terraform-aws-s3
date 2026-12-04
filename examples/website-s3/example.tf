@@ -46,7 +46,6 @@ module "s3_bucket" {
   }
 
   versioning                           = true
-  acl                                  = "private"
   enable_lifecycle_configuration_rules = true
   lifecycle_configuration_rules = [
     {

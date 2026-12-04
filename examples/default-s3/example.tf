@@ -20,6 +20,5 @@ module "s3_bucket" {
   environment = local.environment
   label_order = local.label_order
   s3_name     = "cdkc"
-  acl         = "private"
   versioning  = true
 }

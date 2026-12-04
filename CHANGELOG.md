@@ -4,7 +4,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.0.0] - 2026-12-05
+
+### Changed / Breaking
+
+- **Minimum versions**: Raised minimum required Terraform version to `>= 1.10.0` and AWS provider version to `>= 6.23.0`.
+- **Bucket ACL & Ownership Controls**: `aws_s3_bucket_acl.default` is now created whenever `acl`, `grants`, or `acl_grants` is set (previously `acl` was ignored unless `grants` was also non-null), and now explicitly `depends_on` `aws_s3_bucket_ownership_controls.this`. Plan-time validation now requires `control_object_ownership = true` and `object_ownership != "BucketOwnerEnforced"` whenever `acl`, `grants`, or `acl_grants` is configured.
+  - **Upgrade steps**:
+    - If your bucket uses `acl`, `grants`, or `acl_grants` (for example `acl = "log-delivery-write"`), set `control_object_ownership = true` and `object_ownership = "BucketOwnerPreferred"` (or `"ObjectWriter"`), or migrate to a bucket policy (recommended for S3 server access logging).
+    - If you previously passed `acl = "private"` without `control_object_ownership = true` and do not need ACLs, remove `acl = "private"` (new S3 buckets default to `BucketOwnerEnforced`).
+- **Intelligent-Tiering, Metric, and Inventory configuration names**: Resource `name` attributes now default to `try(each.value.name, each.key)` instead of `module.labels.id`. Because `name` is `ForceNew` on `aws_s3_bucket_intelligent_tiering_configuration`, `aws_s3_bucket_metric`, and `aws_s3_bucket_inventory`, upgrading will destroy and recreate existing configurations (note: recreating an inventory configuration can skip a scheduled report).
+  - **Upgrade steps**: To avoid replacement on upgrade, explicitly set `name = "<existing-module-labels-id>"` on each map entry before applying, or use `terraform state mv` / plan the replacement during a maintenance window.
+- **Plan-time variable validations**: Added validations on `sse_algorithm`, `bucket_key_enabled`, `blocked_encryption_types`, `transition_default_minimum_object_size`, `request_payer`, `object_lock_configuration`, `acl`, `grants`, `acl_grants`, `replication_configuration` (rejects rules combining `filter` and legacy `prefix`), `abac_status`, `metadata_configuration`, and `logging_target_object_key_format`.
 
 ### Added
 

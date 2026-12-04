@@ -18,11 +18,13 @@ data "aws_canonical_user_id" "current" {}
 module "logging_bucket" {
   source = "./../../"
 
-  name        = "logging-x13"
-  environment = local.environment
-  label_order = local.label_order
-  s3_name     = ""
-  acl         = "log-delivery-write"
+  name                     = "logging-x13"
+  environment              = local.environment
+  label_order              = local.label_order
+  s3_name                  = ""
+  acl                      = "log-delivery-write"
+  control_object_ownership = true
+  object_ownership         = "BucketOwnerPreferred"
 }
 
 module "vpc" {

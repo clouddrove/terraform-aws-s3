@@ -53,7 +53,12 @@ variable "versioning" {
 variable "acl" {
   type        = string
   default     = null
-  description = "Canned ACL to apply to the S3 bucket."
+  description = "Canned ACL to apply to the S3 bucket. Requires `control_object_ownership = true` and `object_ownership` set to `BucketOwnerPreferred` or `ObjectWriter`."
+
+  validation {
+    condition     = var.acl == null || (var.control_object_ownership && var.object_ownership != "BucketOwnerEnforced")
+    error_message = "acl requires control_object_ownership = true and object_ownership set to BucketOwnerPreferred or ObjectWriter."
+  }
 }
 
 variable "enable_server_side_encryption" {
@@ -212,7 +217,12 @@ variable "grants" {
     uri         = string
   }))
   default     = null
-  description = "ACL Policy grant.conflict with acl.set acl null to use this"
+  description = "ACL Policy grant. Conflicts with `acl`; set `acl` to `null` to use this. Requires `control_object_ownership = true` and `object_ownership` set to `BucketOwnerPreferred` or `ObjectWriter`."
+
+  validation {
+    condition     = var.grants == null || length(var.grants) == 0 || (var.control_object_ownership && var.object_ownership != "BucketOwnerEnforced")
+    error_message = "grants requires control_object_ownership = true and object_ownership set to BucketOwnerPreferred or ObjectWriter."
+  }
 }
 
 variable "acl_grants" {
@@ -224,7 +234,12 @@ variable "acl_grants" {
   }))
   default = null
 
-  description = "A list of policy grants for the bucket. Conflicts with `acl`. Set `acl` to `null` to use this."
+  description = "A list of policy grants for the bucket. Conflicts with `acl`. Set `acl` to `null` to use this. Requires `control_object_ownership = true` and `object_ownership` set to `BucketOwnerPreferred` or `ObjectWriter`."
+
+  validation {
+    condition     = var.acl_grants == null || length(var.acl_grants) == 0 || (var.control_object_ownership && var.object_ownership != "BucketOwnerEnforced")
+    error_message = "acl_grants requires control_object_ownership = true and object_ownership set to BucketOwnerPreferred or ObjectWriter."
+  }
 }
 
 variable "owner_id" {
@@ -348,7 +363,15 @@ variable "cors_rule" {
 variable "replication_configuration" {
   type        = any
   default     = {}
-  description = "Map containing cross-region replication configuration."
+  description = "Map containing cross-region replication configuration. Note: rule-level `prefix` is deprecated in favor of `filter.prefix` and must not be combined with `filter`."
+
+  validation {
+    condition = alltrue([
+      for r in flatten(try([var.replication_configuration["rule"]], [var.replication_configuration["rules"]], [])) :
+      !(try(r.filter, null) != null && try(r.prefix, null) != null)
+    ])
+    error_message = "Replication rules cannot specify both 'filter' and legacy rule-level 'prefix'. Use 'filter.prefix' instead."
+  }
 }
 
 variable "attach_public_policy" {
@@ -497,7 +520,7 @@ variable "notification_configuration" {
     })), [])
   })
   default     = null
-  description = "S3 event notification configuration for EventBridge, Lambda, SQS, and SNS. This resource manages the bucket's complete notification configuration."
+  description = "S3 event notification configuration for EventBridge, Lambda, SQS, and SNS. Amazon S3 allows only one notification configuration per bucket, so this resource manages and replaces the bucket's entire notification configuration. Ensure required aws_lambda_permission, aws_sqs_queue_policy, or aws_sns_topic_policy resources are created beforehand to avoid destination validation errors."
 }
 
 variable "abac_status" {

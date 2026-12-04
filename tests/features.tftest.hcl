@@ -9,6 +9,8 @@ variables {
   attach_public_policy                   = false
   versioning                             = true
   acl                                    = "private"
+  control_object_ownership               = true
+  object_ownership                       = "BucketOwnerPreferred"
   request_payer                          = "Requester"
   sse_algorithm                          = "aws:kms"
   kms_master_key_id                      = "arn:aws:kms:us-east-1:123456789012:key/00000000-0000-0000-0000-000000000000"
@@ -127,4 +129,36 @@ run "plan_dsse_kms" {
     condition     = one(one(aws_s3_bucket_server_side_encryption_configuration.example[0].rule).apply_server_side_encryption_by_default).sse_algorithm == "aws:kms:dsse"
     error_message = "Dual-layer KMS encryption should be passed to the bucket encryption resource."
   }
+}
+
+run "reject_acl_without_ownership_controls" {
+  command = plan
+
+  variables {
+    acl                      = "private"
+    control_object_ownership = false
+  }
+
+  expect_failures = [var.acl]
+}
+
+run "reject_replication_filter_and_prefix" {
+  command = plan
+
+  variables {
+    replication_configuration = {
+      role = "arn:aws:iam::123456789012:role/replication"
+      rules = [{
+        id     = "invalid-rule"
+        status = true
+        prefix = "legacy/"
+        filter = { prefix = "new/" }
+        destination = {
+          bucket = "arn:aws:s3:::destination-bucket"
+        }
+      }]
+    }
+  }
+
+  expect_failures = [var.replication_configuration]
 }

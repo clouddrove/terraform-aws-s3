@@ -16,11 +16,13 @@ locals {
 module "logging_bucket" {
   source = "./../../"
 
-  name        = "logging"
-  s3_name     = "quya"
-  environment = local.environment
-  label_order = local.label_order
-  acl         = "log-delivery-write"
+  name                     = "logging"
+  s3_name                  = "quya"
+  environment              = local.environment
+  label_order              = local.label_order
+  acl                      = "log-delivery-write"
+  control_object_ownership = true
+  object_ownership         = "BucketOwnerPreferred"
 }
 
 ##-----------------------------------------------------------------------------
@@ -70,7 +72,6 @@ module "s3_bucket" {
   label_order = local.label_order
 
   versioning                    = true
-  acl                           = "private"
   enable_server_side_encryption = true
   enable_kms                    = true
   kms_master_key_id             = module.kms_key.key_arn

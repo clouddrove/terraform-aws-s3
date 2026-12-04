@@ -117,8 +117,8 @@ S3 Metadata creates AWS-managed S3 Tables containing a live inventory and change
 |------|-------------|------|---------|:--------:|
 | abac\_status | Enable or disable attribute-based access control for the general purpose bucket. Valid values are Enabled and Disabled. | `string` | `null` | no |
 | acceleration\_status | Sets the accelerate configuration of an existing bucket. Can be Enabled or Suspended | `bool` | `false` | no |
-| acl | Canned ACL to apply to the S3 bucket. | `string` | `null` | no |
-| acl\_grants | A list of policy grants for the bucket. Conflicts with `acl`. Set `acl` to `null` to use this. | <pre>list(object({<br>    id         = string<br>    type       = string<br>    permission = string<br>    uri        = string<br>  }))</pre> | `null` | no |
+| acl | Canned ACL to apply to the S3 bucket. Requires `control_object_ownership = true` and `object_ownership` set to `BucketOwnerPreferred` or `ObjectWriter`. | `string` | `null` | no |
+| acl\_grants | A list of policy grants for the bucket. Conflicts with `acl`. Set `acl` to `null` to use this. Requires `control_object_ownership = true` and `object_ownership` set to `BucketOwnerPreferred` or `ObjectWriter`. | <pre>list(object({<br>    id         = string<br>    type       = string<br>    permission = string<br>    uri        = string<br>  }))</pre> | `null` | no |
 | analytics\_configuration | Map containing bucket analytics configuration. | `any` | `{}` | no |
 | attach\_public\_policy | Controls if a user defined public bucket policy will be attached (set to `false` to allow upstream to apply defaults to the bucket) | `bool` | `true` | no |
 | aws\_iam\_policy\_document | The text of the policy. Although this is a bucket policy rather than an IAM policy, the aws\_iam\_policy\_document data source may be used, so long as it specifies a principal. For more information about building AWS IAM policy documents with Terraform, see the AWS IAM Policy Document Guide. Note: Bucket policies are limited to 20 KB in size. | `string` | `""` | no |
@@ -139,7 +139,7 @@ S3 Metadata creates AWS-managed S3 Tables containing a live inventory and change
 | environment | Environment (e.g. `prod`, `dev`, `staging`). | `string` | `""` | no |
 | expected\_bucket\_owner | The account ID of the expected bucket owner | `string` | `null` | no |
 | force\_destroy | A boolean that indicates all objects should be deleted from the bucket so that the bucket can be destroyed without error. These objects are not recoverable. | `bool` | `false` | no |
-| grants | ACL Policy grant.conflict with acl.set acl null to use this | <pre>list(object({<br>    id          = string<br>    type        = string<br>    permissions = list(string)<br>    uri         = string<br>  }))</pre> | `null` | no |
+| grants | ACL Policy grant. Conflicts with `acl`; set `acl` to `null` to use this. Requires `control_object_ownership = true` and `object_ownership` set to `BucketOwnerPreferred` or `ObjectWriter`. | <pre>list(object({<br>    id          = string<br>    type        = string<br>    permissions = list(string)<br>    uri         = string<br>  }))</pre> | `null` | no |
 | ignore\_public\_acls | Whether Amazon S3 should ignore public ACLs for this bucket. | `bool` | `true` | no |
 | intelligent\_tiering | Map containing intelligent tiering configuration. | `any` | `{}` | no |
 | inventory\_configuration | Map containing S3 inventory configuration. | `any` | `{}` | no |
@@ -155,14 +155,14 @@ S3 Metadata creates AWS-managed S3 Tables containing a live inventory and change
 | mfa | Optional, Required if versioning\_configuration mfa\_delete is enabled) Concatenation of the authentication device's serial number, a space, and the value that is displayed on your authentication device. | `string` | `null` | no |
 | mfa\_delete | Specifies whether MFA delete is enabled in the bucket versioning configuration. Valid values: Enabled or Disabled. | `string` | `"Disabled"` | no |
 | name | Name  (e.g. `app` or `cluster`). | `string` | `""` | no |
-| notification\_configuration | S3 event notification configuration for EventBridge, Lambda, SQS, and SNS. This resource manages the bucket's complete notification configuration. | `object(...)` | `null` | no |
+| notification\_configuration | S3 event notification configuration for EventBridge, Lambda, SQS, and SNS. Amazon S3 allows only one notification configuration per bucket, so this resource manages and replaces the bucket's entire notification configuration. Ensure required `aws_lambda_permission`, `aws_sqs_queue_policy`, or `aws_sns_topic_policy` resources are created beforehand to avoid destination validation errors. | `object(...)` | `null` | no |
 | object\_lock\_configuration | With S3 Object Lock, you can store objects using a write-once-read-many (WORM) model. Object Lock can help prevent objects from being deleted or overwritten for a fixed amount of time or indefinitely. | <pre>object({<br>    mode  = string<br>    days  = optional(number)<br>    years = optional(number)<br>    token = optional(string)<br>  })</pre> | `null` | no |
 | object\_lock\_enabled | Whether S3 bucket should have an Object Lock configuration enabled. | `bool` | `false` | no |
 | object\_ownership | Object ownership. Valid values: BucketOwnerEnforced, BucketOwnerPreferred or ObjectWriter. 'BucketOwnerEnforced': ACLs are disabled, and the bucket owner automatically owns and has full control over every object in the bucket. 'BucketOwnerPreferred': Objects uploaded to the bucket change ownership to the bucket owner if the objects are uploaded with the bucket-owner-full-control canned ACL. 'ObjectWriter': The uploading account will own the object if the object is uploaded with the bucket-owner-full-control canned ACL. | `string` | `"ObjectWriter"` | no |
 | only\_https\_traffic | This veriables use for only https traffic. | `bool` | `true` | no |
 | owner | Bucket owner's display name and ID. Conflicts with `acl` | `map(string)` | `{}` | no |
 | owner\_id | The canonical user ID associated with the AWS account. | `string` | `""` | no |
-| replication\_configuration | Map containing cross-region replication configuration. | `any` | `{}` | no |
+| replication\_configuration | Map containing cross-region replication configuration. Note: rule-level `prefix` is deprecated in favor of `filter.prefix` and must not be combined with `filter`. | `any` | `{}` | no |
 | repository | Terraform current module repo | `string` | `"https://github.com/clouddrove/terraform-aws-s3"` | no |
 | request\_payer | (Optional) Specifies who should bear the cost of Amazon S3 data transfer. Can be either BucketOwner or Requester. By default, the owner of the S3 bucket would incur the costs of any data transfer. See Requester Pays Buckets developer guide for more information. | `string` | `null` | no |
 | restrict\_public\_buckets | Whether Amazon S3 should restrict public bucket policies for this bucket. | `bool` | `true` | no |

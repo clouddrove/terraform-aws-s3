@@ -23,7 +23,6 @@ module "s3_bucket" {
 
   versioning = true
 
-  acl = "private"
   cors_rule = [{
     allowed_headers = ["*"],
     allowed_methods = ["PUT", "POST"],

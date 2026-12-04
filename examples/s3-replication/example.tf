@@ -6,7 +6,7 @@ provider "aws" {
 }
 
 provider "aws" {
-  region = "ca-central-1"
+  region = "us-east-1"
   alias  = "replica"
 }
 
@@ -39,7 +39,6 @@ module "replica_bucket" {
   s3_name     = "antil"
   environment = local.environment
   label_order = local.label_order
-  acl         = "private"
   versioning  = true
 }
 ##-----------------------------------------------------------------------------
@@ -53,7 +52,6 @@ module "s3_bucket" {
   environment = local.environment
   label_order = local.label_order
 
-  acl = "private"
   replication_configuration = {
     role       = aws_iam_role.replication.arn
     versioning = true
