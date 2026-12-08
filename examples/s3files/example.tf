@@ -7,7 +7,7 @@ data "aws_caller_identity" "current" {}
 locals {
   name        = "app"
   environment = "test"
-  region      = "us-east-1"
+  region      = "eu-central-1"
 
   label_order = ["environment", "name"]
 
@@ -107,6 +107,7 @@ module "s3_bucket" {
   # S3Files configuration.
   enable_s3files             = true
   enable_s3files_access_role = true
+  enable_s3files_kms_policy  = true
   kms_key_arn                = aws_kms_key.s3files.arn
   prefix                     = "/"
 

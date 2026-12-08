@@ -153,6 +153,7 @@ After deployment, you will get:
 ## 📌 Notes
 
 * `enable_s3files = true` is required to enable S3Files resources
+* Set `enable_s3files_kms_policy = true` when the module manages the S3 Files role and the KMS key ARN becomes available during apply.
 * Ensure subnets are correctly configured for mount targets
 * If using multiple subnets, mount targets will be created in each
 

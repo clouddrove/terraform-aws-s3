@@ -971,8 +971,12 @@ resource "aws_iam_role_policy" "bucket_access" {
   })
 }
 
+locals {
+  create_s3files_kms_policy = var.enable_s3files_kms_policy != null ? var.enable_s3files_kms_policy : var.kms_key_arn != null
+}
+
 resource "aws_iam_role_policy" "kms_access" {
-  count = var.enabled && var.enable_s3files && var.enable_s3files_access_role && var.kms_key_arn != null ? 1 : 0
+  count = var.enabled && var.enable_s3files && var.enable_s3files_access_role && local.create_s3files_kms_policy ? 1 : 0
   name  = format("%s-%s", module.labels.id, "s3files-kms-access-policy")
   role  = aws_iam_role.s3_full_access_role[0].id
 

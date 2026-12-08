@@ -434,6 +434,12 @@ variable "enable_s3files_sync_config" {
   default     = true
 }
 
+variable "enable_s3files_kms_policy" {
+  description = "Whether to attach a KMS access policy to the module-managed S3 Files role. Defaults to checking whether kms_key_arn is set. Set this explicitly when the key ARN is unknown at plan time."
+  type        = bool
+  default     = null
+}
+
 variable "kms_key_arn" {
   description = "KMS Key ID or ARN used to encrypt the S3Files file system. If not provided, default AWS encryption is used."
   type        = string
