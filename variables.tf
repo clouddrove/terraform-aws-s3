@@ -58,7 +58,7 @@ variable "acl" {
 
 variable "enable_server_side_encryption" {
   type        = bool
-  default     = true
+  default     = false
   description = "Enable server-side encryption by default."
 }
 
