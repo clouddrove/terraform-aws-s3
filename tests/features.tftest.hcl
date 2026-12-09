@@ -12,8 +12,9 @@ variables {
   control_object_ownership               = true
   object_ownership                       = "BucketOwnerPreferred"
   request_payer                          = "Requester"
+  enable_server_side_encryption          = true
   sse_algorithm                          = "aws:kms"
-  kms_master_key_id                      = "arn:aws:kms:us-east-1:123456789012:key/00000000-0000-0000-0000-000000000000"
+  kms_master_key_arn                     = "arn:aws:kms:us-east-1:123456789012:key/00000000-0000-0000-0000-000000000000"
   bucket_key_enabled                     = true
   blocked_encryption_types               = ["SSE-C"]
   enable_lifecycle_configuration_rules   = true
