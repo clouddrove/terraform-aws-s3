@@ -21,7 +21,8 @@ jobs:
       provider: 'aws'
       target_branch: 'master'
       aws_region: 'ca-central-1'
-    secrets: inherit
+    secrets: 
+      BUILD_ROLE: ${{ secrets.BUILD_ROLE }}
   tf-checks-complete-example:
     if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork == false
     uses: clouddrove/github-shared-workflows/.github/workflows/tf-diff-checks.yml@v2
@@ -30,7 +31,8 @@ jobs:
       provider: 'aws'
       target_branch: 'master'
       aws_region: 'ca-central-1'
-    secrets: inherit
+    secrets: 
+      BUILD_ROLE: ${{ secrets.BUILD_ROLE }}
   tf-checks-cors_s3-example:
     if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork == false
     uses: clouddrove/github-shared-workflows/.github/workflows/tf-diff-checks.yml@v2
@@ -39,7 +41,8 @@ jobs:
       provider: 'aws'
       target_branch: 'master'
       aws_region: 'ca-central-1'
-    secrets: inherit
+    secrets: 
+      BUILD_ROLE: ${{ secrets.BUILD_ROLE }}
   tf-checks-default-s3-example:
     if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork == false
     uses: clouddrove/github-shared-workflows/.github/workflows/tf-diff-checks.yml@v2
@@ -48,7 +51,8 @@ jobs:
       provider: 'aws'
       target_branch: 'master'
       aws_region: 'ca-central-1'
-    secrets: inherit
+    secrets: 
+      BUILD_ROLE: ${{ secrets.BUILD_ROLE }}
   tf-checks-encryption-s3-example:
     if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork == false
     uses: clouddrove/github-shared-workflows/.github/workflows/tf-diff-checks.yml@v2
@@ -57,7 +61,8 @@ jobs:
       provider: 'aws'
       target_branch: 'master'
       aws_region: 'ca-central-1'
-    secrets: inherit
+    secrets: 
+      BUILD_ROLE: ${{ secrets.BUILD_ROLE }}
   tf-checks-logging-encryption-s3-example:
     if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork == false
     uses: clouddrove/github-shared-workflows/.github/workflows/tf-diff-checks.yml@v2
@@ -66,7 +71,8 @@ jobs:
       provider: 'aws'
       target_branch: 'master'
       aws_region: 'ca-central-1'
-    secrets: inherit
+    secrets: 
+      BUILD_ROLE: ${{ secrets.BUILD_ROLE }}
   tf-checks-logging-s3-example:
     if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork == false
     uses: clouddrove/github-shared-workflows/.github/workflows/tf-diff-checks.yml@v2
@@ -75,7 +81,8 @@ jobs:
       provider: 'aws'
       target_branch: 'master'
       aws_region: 'ca-central-1'
-    secrets: inherit
+    secrets:
+      BUILD_ROLE: ${{ secrets.BUILD_ROLE }}
   tf-checks-s3-replication-example:
     if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork == false
     uses: clouddrove/github-shared-workflows/.github/workflows/tf-diff-checks.yml@v2
@@ -84,7 +91,8 @@ jobs:
       provider: 'aws'
       target_branch: 'master'
       aws_region: 'ca-central-1'
-    secrets: inherit
+    secrets: 
+      BUILD_ROLE: ${{ secrets.BUILD_ROLE }}
   tf-checks-website-s3-example:
     if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork == false
     uses: clouddrove/github-shared-workflows/.github/workflows/tf-diff-checks.yml@v2
@@ -93,4 +101,5 @@ jobs:
       provider: 'aws'
       target_branch: 'master'
       aws_region: 'ca-central-1'
-    secrets: inherit           
+    secrets: 
+      BUILD_ROLE: ${{ secrets.BUILD_ROLE }}
