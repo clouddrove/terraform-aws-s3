@@ -2,11 +2,11 @@
 ## Provider block added, Use the Amazon Web Services (AWS) provider to interact with the many resources supported by AWS.
 ####-----------------------------------------------------------------------------
 provider "aws" {
-  region = "eu-west-1"
+  region = "ca-central-1"
 }
 
 provider "aws" {
-  region = "eu-central-1"
+  region = "us-east-1"
   alias  = "replica"
 }
 
@@ -39,7 +39,6 @@ module "replica_bucket" {
   s3_name     = "antil"
   environment = local.environment
   label_order = local.label_order
-  acl         = "private"
   versioning  = true
 }
 ##-----------------------------------------------------------------------------
@@ -53,7 +52,6 @@ module "s3_bucket" {
   environment = local.environment
   label_order = local.label_order
 
-  acl = "private"
   replication_configuration = {
     role       = aws_iam_role.replication.arn
     versioning = true

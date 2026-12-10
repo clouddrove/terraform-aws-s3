@@ -2,7 +2,7 @@
 ## Provider block added, Use the Amazon Web Services (AWS) provider to interact with the many resources supported by AWS.
 ####-----------------------------------------------------------------------------
 provider "aws" {
-  region = "eu-west-1"
+  region = "ca-central-1"
 }
 
 locals {
@@ -56,7 +56,6 @@ module "s3_bucket" {
   environment = local.environment
   label_order = local.label_order
 
-  acl                           = "private"
   enable_server_side_encryption = true
   versioning                    = true
   enable_kms                    = true

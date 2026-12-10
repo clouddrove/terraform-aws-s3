@@ -2,7 +2,7 @@
 ## Provider block added, Use the Amazon Web Services (AWS) provider to interact with the many resources supported by AWS.
 ####-----------------------------------------------------------------------------
 provider "aws" {
-  region = "eu-west-1"
+  region = "ca-central-1"
 }
 
 locals {
@@ -23,7 +23,6 @@ module "s3_bucket" {
 
   versioning = true
 
-  acl = "private"
   cors_rule = [{
     allowed_headers = ["*"],
     allowed_methods = ["PUT", "POST"],

@@ -21,9 +21,9 @@ module "s3_lifecycle" {
       enable_noncurrent_version_expiration = true
       noncurrent_version_expiration_days   = 7
 
-      enable_glacier_transition            = false
-      enable_deeparchive_transition        = false
-      enable_standard_ia_transition        = false
+      enable_glacier_transition     = false
+      enable_deeparchive_transition = false
+      enable_standard_ia_transition = false
 
       abort_incomplete_multipart_upload_days = 7
     }
