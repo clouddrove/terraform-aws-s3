@@ -89,7 +89,7 @@ data "aws_iam_policy_document" "default" {
 ##-----------------------------------------------------------------------------
 module "security_group" {
   source  = "clouddrove/security-group/aws"
-  version = "2.0.2"
+  version = "2.0.3"
 
   name        = "s3files-sg"
   environment = local.environment
