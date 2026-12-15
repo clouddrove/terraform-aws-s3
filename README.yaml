@@ -36,7 +36,7 @@ prerequesties:
 providers:
   - name: aws
     url: https://aws.amazon.com/
-    version: ">= 6.23.0"
+    version: ">= 6.40.0"
 
 module_dependencies:
   - name: Labels Module
@@ -50,6 +50,8 @@ description: |-
 usage: |-
   Here are some examples of how you can use this module in your inventory structure:
   For notification, encryption, ABAC, server access logging, lifecycle, and S3 Metadata examples, see [module inputs, outputs, and configuration examples](docs/io.md).
+
+  > **Upgrade note (v3.0.0):** Intelligent-Tiering, Metric, and Inventory configuration names now default to each map entry key (`try(each.value.name, each.key)`) instead of `module.labels.id`. Because `name` is `ForceNew`, existing configurations will be destroyed and recreated on upgrade unless you explicitly set `name = "<existing-module-labels-id>"` in each map entry. Recreating an inventory configuration can skip a scheduled report.
   ### complete Bucket
   ```hcl
   module "s3_bucket" {

@@ -136,11 +136,47 @@ run "reject_acl_without_ownership_controls" {
   command = plan
 
   variables {
-    acl                      = "private"
+    acl                      = "log-delivery-write"
     control_object_ownership = false
   }
 
   expect_failures = [var.acl]
+}
+
+run "allow_private_acl_without_ownership_controls" {
+  command = plan
+
+  variables {
+    acl                      = "private"
+    control_object_ownership = false
+  }
+
+  assert {
+    condition     = length(aws_s3_bucket_acl.default) == 0
+    error_message = "acl = \"private\" without ownership controls should skip creating aws_s3_bucket_acl."
+  }
+}
+
+run "grants_take_precedence_over_acl" {
+  command = plan
+
+  variables {
+    acl                      = "private"
+    control_object_ownership = true
+    object_ownership         = "BucketOwnerPreferred"
+    owner_id                 = "0000000000000000000000000000000000000000000000000000000000000000"
+    grants = [{
+      id          = null
+      type        = "Group"
+      permissions = ["READ", "WRITE"]
+      uri         = "http://acs.amazonaws.com/groups/s3/LogDelivery"
+    }]
+  }
+
+  assert {
+    condition     = length(aws_s3_bucket_acl.default) == 1 && aws_s3_bucket_acl.default[0].acl == null && length(aws_s3_bucket_acl.default[0].access_control_policy) == 1
+    error_message = "When both acl and grants are set, grants should take precedence and populate access_control_policy."
+  }
 }
 
 run "reject_replication_filter_and_prefix" {

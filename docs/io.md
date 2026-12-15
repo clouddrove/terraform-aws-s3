@@ -117,7 +117,7 @@ S3 Metadata creates AWS-managed S3 Tables containing a live inventory and change
 |------|-------------|------|---------|:--------:|
 | abac\_status | Enable or disable attribute-based access control for the general purpose bucket. Valid values are Enabled and Disabled. | `string` | `null` | no |
 | acceleration\_status | Sets the accelerate configuration of an existing bucket. Can be Enabled or Suspended | `bool` | `false` | no |
-| acl | Canned ACL to apply to the S3 bucket. Requires `control_object_ownership = true` and `object_ownership` set to `BucketOwnerPreferred` or `ObjectWriter`. | `string` | `null` | no |
+| acl | Canned ACL to apply to the S3 bucket. Non-private ACLs require `control_object_ownership = true` and `object_ownership` set to `BucketOwnerPreferred` or `ObjectWriter`. When `acl = "private"` is set without ownership controls enabled (or under `BucketOwnerEnforced`), the ACL resource is skipped. If both `acl` and `grants`/`acl_grants` are set, grants take precedence. | `string` | `null` | no |
 | acl\_grants | A list of policy grants for the bucket. Conflicts with `acl`. Set `acl` to `null` to use this. Requires `control_object_ownership = true` and `object_ownership` set to `BucketOwnerPreferred` or `ObjectWriter`. | <pre>list(object({<br>    id         = string<br>    type       = string<br>    permission = string<br>    uri        = string<br>  }))</pre> | `null` | no |
 | analytics\_configuration | Map containing bucket analytics configuration. | `any` | `{}` | no |
 | attach\_public\_policy | Controls if a user defined public bucket policy will be attached (set to `false` to allow upstream to apply defaults to the bucket) | `bool` | `true` | no |

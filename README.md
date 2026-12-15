@@ -60,7 +60,7 @@ This table contains both Prerequisites and Providers:
 | Description   | Name                                       | Version   |
 |:-------------:|:-------------------------------------------:|:---------:|
 | **Prerequisite** | [Terraform](https://learn.hashicorp.com/terraform/getting-started/install.html) | >= 1.10.0 |
-| **Provider** | [aws](https://aws.amazon.com/) | >= 6.23.0 |
+| **Provider** | [aws](https://aws.amazon.com/) | >= 6.40.0 |
 
 
 
@@ -73,6 +73,8 @@ This table contains both Prerequisites and Providers:
 📌 For additional usage examples, check the complete list under [`examples/`](./examples) directory.
 
 See [module inputs, outputs, and configuration examples](docs/io.md).
+
+> **Upgrade note (v3.0.0):** Intelligent-Tiering, Metric, and Inventory configuration names now default to each map entry key (`try(each.value.name, each.key)`) instead of `module.labels.id`. Because `name` is `ForceNew`, existing configurations will be destroyed and recreated on upgrade unless you explicitly set `name = "<existing-module-labels-id>"` in each map entry. Recreating an inventory configuration can skip a scheduled report.
 
 
 

@@ -53,11 +53,11 @@ variable "versioning" {
 variable "acl" {
   type        = string
   default     = null
-  description = "Canned ACL to apply to the S3 bucket. Requires `control_object_ownership = true` and `object_ownership` set to `BucketOwnerPreferred` or `ObjectWriter`."
+  description = "Canned ACL to apply to the S3 bucket. Non-private ACLs require `control_object_ownership = true` and `object_ownership` set to `BucketOwnerPreferred` or `ObjectWriter`. When `acl = \"private\"` is set without ownership controls enabled (or under `BucketOwnerEnforced`), the ACL resource is skipped. If both `acl` and `grants`/`acl_grants` are set, grants take precedence."
 
   validation {
-    condition     = var.acl == null || (var.control_object_ownership && var.object_ownership != "BucketOwnerEnforced")
-    error_message = "acl requires control_object_ownership = true and object_ownership set to BucketOwnerPreferred or ObjectWriter."
+    condition     = var.acl == null || var.acl == "private" || (var.control_object_ownership && var.object_ownership != "BucketOwnerEnforced")
+    error_message = "Non-private acl values require control_object_ownership = true and object_ownership set to BucketOwnerPreferred or ObjectWriter. Remove acl = \"private\" or enable ownership controls if you want to manage a bucket ACL."
   }
 }
 

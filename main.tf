@@ -282,20 +282,25 @@ locals {
         }
       ]
   ])
+  has_acl_grants = try(length(local.acl_grants), 0) > 0
+  create_bucket_acl = var.enabled && (
+    local.has_acl_grants ||
+    (var.acl != null && (var.acl != "private" || (var.control_object_ownership && var.object_ownership != "BucketOwnerEnforced")))
+  )
 }
 
 ##-----------------------------------------------------------------------------
 ## Provides an S3 bucket ACL resource.
 ##-----------------------------------------------------------------------------
 resource "aws_s3_bucket_acl" "default" {
-  count                 = var.enabled && (var.acl != null || try(length(local.acl_grants), 0) > 0) ? 1 : 0
+  count                 = local.create_bucket_acl ? 1 : 0
   bucket                = join("", aws_s3_bucket.s3_default[*].id)
   expected_bucket_owner = var.expected_bucket_owner
 
-  acl = var.acl
+  acl = local.has_acl_grants ? null : var.acl
 
   dynamic "access_control_policy" {
-    for_each = var.acl == null && try(length(local.acl_grants), 0) > 0 ? [1] : []
+    for_each = local.has_acl_grants ? [1] : []
 
     content {
       dynamic "grant" {
@@ -626,7 +631,8 @@ resource "aws_s3_bucket_replication_configuration" "this" {
       }
 
       # Prefer the nested filter configuration, but keep supporting the legacy
-      # rule-level prefix argument for existing module callers.
+      # rule-level prefix argument for existing module callers. When neither
+      # filter nor prefix is set, the fallback emits filter { prefix = null }.
       # Max 1 block - filter - without any key arguments or tags
       dynamic "filter" {
         for_each = [
