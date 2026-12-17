@@ -56,7 +56,6 @@ module "s3_bucket" {
   environment = local.environment
   label_order = local.label_order
 
-  acl                           = "private"
   enable_server_side_encryption = true
   versioning                    = true
   enable_kms                    = true

@@ -16,11 +16,13 @@ locals {
 module "logging_bucket" {
   source = "./../../"
 
-  name        = "logging-s3-test"
-  s3_name     = "zanq"
-  environment = local.environment
-  label_order = local.label_order
-  acl         = "log-delivery-write"
+  name                     = "logging-s3-test"
+  s3_name                  = "zanq"
+  environment              = local.environment
+  label_order              = local.label_order
+  acl                      = "log-delivery-write"
+  control_object_ownership = true
+  object_ownership         = "BucketOwnerPreferred"
 }
 
 ##-----------------------------------------------------------------------------
@@ -35,7 +37,6 @@ module "s3_bucket" {
   label_order = local.label_order
 
   versioning    = true
-  acl           = "private"
   logging       = true
   target_bucket = module.logging_bucket.id
   target_prefix = "logs"

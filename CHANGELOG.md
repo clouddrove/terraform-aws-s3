@@ -4,6 +4,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-05
+
+### Changed / Breaking
+
+- **Minimum versions**: Raised minimum required Terraform version to `>= 1.10.0` and AWS provider version to `>= 6.40.0` (required for `aws_s3files_file_system` and Optional+Computed handling of `blocked_encryption_types`, `bucket_key_enabled`, and `kms_master_key_id`).
+- **Bucket ACL & Ownership Controls**: `aws_s3_bucket_acl.default` is now created whenever `grants`/`acl_grants` is set or a non-private `acl` is set (and explicitly `depends_on` `aws_s3_bucket_ownership_controls.this`). When both `acl` and `grants`/`acl_grants` are set, grants take precedence (matching v2.x behavior). Plan-time validation requires `control_object_ownership = true` and `object_ownership != "BucketOwnerEnforced"` for `grants`, `acl_grants`, and non-private `acl` values. Setting `acl = "private"` without ownership controls enabled (or under `BucketOwnerEnforced`) skips creating `aws_s3_bucket_acl.default`.
+  - **Upgrade steps**:
+    - If your bucket uses `grants`, `acl_grants`, or a non-private `acl` (for example `acl = "log-delivery-write"`), set `control_object_ownership = true` and `object_ownership = "BucketOwnerPreferred"` (or `"ObjectWriter"`), or migrate to a bucket policy (recommended for S3 server access logging).
+    - If you previously passed `acl = "private"` without `control_object_ownership = true` and do not need ACLs, you can remove `acl = "private"` (the ACL resource is automatically skipped when ownership controls are not managed).
+- **Intelligent-Tiering, Metric, and Inventory configuration names**: Resource `name` attributes now default to `try(each.value.name, each.key)` instead of `module.labels.id`. Because `name` is `ForceNew` on `aws_s3_bucket_intelligent_tiering_configuration`, `aws_s3_bucket_metric`, and `aws_s3_bucket_inventory`, upgrading will destroy and recreate existing configurations (note: recreating an inventory configuration can skip a scheduled report).
+  - **Upgrade steps**: To avoid replacement on upgrade, explicitly set `name = "<existing-module-labels-id>"` on each map entry before applying, or use `terraform state mv` / plan the replacement during a maintenance window.
+- **Plan-time variable validations**: Added validations on `sse_algorithm`, `bucket_key_enabled`, `blocked_encryption_types`, `transition_default_minimum_object_size`, `request_payer`, `object_lock_configuration`, `acl`, `grants`, `acl_grants`, `replication_configuration` (rejects rules combining `filter` and legacy `prefix`), `abac_status`, `metadata_configuration`, and `logging_target_object_key_format`.
+
+### Added
+
+- S3 notifications for EventBridge, Lambda, SQS, and SNS.
+- S3 Metadata inventory and journal table configuration.
+- S3 general purpose bucket ABAC configuration.
+- SSE-KMS dual-layer encryption, S3 Bucket Keys, and blocked encryption type controls.
+- Partitioned/simple server access log key formats and logging destination grants.
+- Lifecycle transition default minimum object-size behavior.
+- Outputs for bucket region, notification configuration, metadata tables, and VPC endpoints.
+
+### Fixed
+
+- Requester Pays configuration was never created because a string input was compared with a boolean.
+- Canned and grant-based bucket ACL configurations were not created correctly.
+- Replication rules emitted multiple mutually exclusive filter blocks.
+- Intelligent-Tiering, metric, and inventory configurations ignored their map keys and reused one name.
+- Analytics incorrectly used the bucket policy JSON as the destination account ID fallback.
+- Lifecycle noncurrent expiration used the expiration days value as the version-count value.
+- Lifecycle filters with multiple non-tag predicates produced no filter, and noncurrent Standard-IA transitions reused the Glacier day setting.
+
 ## [2.0.0] - 2023-10-03
 ### :sparkles: New Features
 - [`069e255`](https://github.com/clouddrove/terraform-aws-s3/commit/069e255397266deb3499d077cb54260a798082d1) - updated tfsec.yml file and bug:updated changelog.yml name *(PR [#37](https://github.com/clouddrove/terraform-aws-s3/pull/37) by [@vibhutigoyal](https://github.com/vibhutigoyal))*
